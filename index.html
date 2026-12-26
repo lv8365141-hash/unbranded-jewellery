@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unbranded | Artificial Jewellery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f0;color:#382f25;
+font-family:Arial,sans-serif}
+header{background:#fff;padding:20px 6%;
+display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid #e8dfcf;position:sticky;top:0}
+.logo{font-family:Georgia,serif;font-size:25px;
+letter-spacing:4px;color:#977746}
+nav a{color:#382f25;text-decoration:none;margin-left:15px}
+.hero{text-align:center;padding:75px 15px;
+background:#eee4d2}
+.hero h1{font:42px Georgia;color:#725735}
+.hero p{color:#766b5d;line-height:1.7}
+button{background:#927344;color:white;border:0;
+padding:12px 18px;border-radius:3px;cursor:pointer}
+button:hover{background:#644b2e}
+section{padding:40px 6%}
+h2{text-align:center;font:30px Georgia;color:#82633b}
+.filters{text-align:center;margin:20px}
+.filters button{margin:5px}
+.products{display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.card{background:white;padding:12px;text-align:center;
+border:1px solid #eee5d7}
+.pic{height:180px;background:#f2ebdf;display:flex;
+align-items:center;justify-content:center;font-size:65px}
+.card h3{font:18px Georgia}
+.price{color:#99753f;font-weight:bold;font-size:18px}
+.cart{max-width:650px;margin:auto;background:white;padding:20px}
+input,select{width:100%;padding:13px;margin:7px 0;
+border:1px solid #ded3c1;background:#fffdf9}
+.cartrow{display:flex;justify-content:space-between;
+gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+footer{text-align:center;background:#342c23;
+color:white;padding:30px}
+.small{font-size:12px;color:#807565}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">UNBRANDED</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Shop</a>
+<a href="#cart">Cart (<span id="count">0</span>)</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<p>ARTIFICIAL JEWELLERY COLLECTION</p>
+<h1>Style That Makes You Shine</h1>
+<p>Beautiful earrings and designer kada for every occasion.</p>
+<button onclick="document.getElementById('shop').scrollIntoView()">
+EXPLORE COLLECTION
+</button>
+</div>
+
+<section id="shop">
+<h2>Our Collection</h2>
+<div class="filters">
+<button onclick="showProducts('All')">All Products</button>
+<button onclick="showProducts('Earrings')">Earrings</button>
+<button onclick="showProducts('Kada')">Kada</button>
+</div>
+<div class="products" id="products"></div>
+</section>
+
+<section id="cart">
+<h2>Shopping Cart</h2>
+<div class="cart">
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+
+<h2>Delivery Details</h2>
+<input id="customer" placeholder="Full name">
+<input id="phone" type="tel" placeholder="10-digit mobile number">
+<input id="address" placeholder="Full delivery address">
+
+<select id="payment">
+<option value="COD">Cash on Delivery</option>
+<option value="ONLINE">Online Payment</option>
+</select>
+
+<button onclick="placeOrder()">Continue / Place Order</button>
+<p class="small">Online payments will be enabled after payment gateway setup.</p>
+<p id="message"></p>
+</div>
+</section>
+
+<footer>
+<h2 style="color:#e8d4ad">UNBRANDED</h2>
+<p>Artificial Jewellery | Earrings | Kada</p>
+<p>Beauty in Every Detail</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"Pearl Drop Earrings",category:"Earrings",price:249,emoji:"🤍"},
+{id:2,name:"Kundan Party Earrings",category:"Earrings",price:399,emoji:"💎"},
+{id:3,name:"Designer Jhumka",category:"Earrings",price:299,emoji:"🌸"},
+{id:4,name:"Stone Fashion Kada",category:"Kada",price:349,emoji:"✨"},
+{id:5,name:"Designer Imitation Kada",category:"Kada",price:449,emoji:"💫"},
+{id:6,name:"Colourful Stone Kada",category:"Kada",price:299,emoji:"🌺"}
+];
+
+let cart=[];
+
+function showProducts(category){
+const area=document.getElementById("products");
+area.innerHTML="";
+products.filter(p=>category==="All"||p.category===category)
+.forEach(p=>{
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML=`
+<div class="pic">${p.emoji}</div>
+<h3>${p.name}</h3>
+<p class="price">₹${p.price}</p>
+<button>Add to Cart</button>`;
+card.querySelector("button").onclick=()=>addToCart(p.id);
+area.appendChild(card);
+});
+}
+
+function addToCart(id){
+cart.push(products.find(p=>p.id===id));
+renderCart();
+}
+
+function removeItem(index){
+cart.splice(index,1);
+renderCart();
+}
+
+function renderCart(){
+const area=document.getElementById("cartItems");
+area.innerHTML=cart.length? "":"Your cart is empty.";
+cart.forEach((p,i)=>{
+const row=document.createElement("div");
+row.className="cartrow";
+const name=document.createElement("span");
+name.textContent=p.name+" – ₹"+p.price;
+const remove=document.createElement("button");
+remove.textContent="Remove";
+remove.onclick=()=>removeItem(i);
+row.append(name,remove);
+area.appendChild(row);
+});
+document.getElementById("count").textContent=cart.length;
+document.getElementById("total").textContent=
+"Total: ₹"+cart.reduce((sum,p)=>sum+p.price,0);
+}
+
+function placeOrder(){
+const message=document.getElementById("message");
+const name=document.getElementById("customer").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const address=document.getElementById("address").value.trim();
+const payment=document.getElementById("payment").value;
+
+if(!cart.length){message.textContent="Please add products to cart.";return}
+if(!name||!phone||!address){
+message.textContent="Please fill in all delivery details.";return}
+if(!/^[6-9]\d{9}$/.test(phone)){
+message.textContent="Please enter a valid Indian mobile number.";return}
+
+const total=cart.reduce((sum,p)=>sum+p.price,0);
+const items=cart.map(p=>p.name+" - Rs."+p.price).join("\n");
+
+if(payment==="ONLINE"){
+message.textContent="Online payment is not connected yet. Please choose Cash on Delivery until a payment gateway is configured.";
+return;
+}
+
+// Replace this with your WhatsApp Business number.
+// Include country code 91, without + or spaces.
+const whatsappNumber="91XXXXXXXXXX";
+
+if(!/^91[6-9]\d{9}$/.test(whatsappNumber)){
+message.textContent="Store WhatsApp number needs to be configured by the owner.";
+return;
+}
+
+const order=`NEW ORDER - UNBRANDED
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+Products:
+${items}
+Total: Rs.${total}
+Payment: Cash on Delivery`;
+
+const url="https://wa.me/"+whatsappNumber+
+"?text="+encodeURIComponent(order);
+
+window.open(url,"_blank");
+}
+
+showProducts("All");
+</script>
+</body>
+</html>
